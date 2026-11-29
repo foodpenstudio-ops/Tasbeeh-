@@ -1,80 +1,23 @@
-name: Build Native APK
-on:
-  push:
-    branches: [ "main" ]
-  workflow_dispatch:
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Create & Build Android App
+      - name: Build Android APK
         run: |
           npm install -g cordova
-          cordova create TasbihApp com.tasbih.digital "Digital Tasbih"
-          cat << 'EOF' > TasbihApp/www/index.html
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-            <style>
-              * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-              body { font-family: sans-serif; background: linear-gradient(135deg, #064e3b, #022c22); color: white; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 30px 20px; }
-              select, input { width: 100%; max-width: 350px; padding: 12px; border-radius: 12px; border: 1px solid #10b981; background: rgba(255,255,255,0.15); color: white; font-size: 16px; text-align: center; }
-              select option { background: #064e3b; }
-              .zikr { font-size: 32px; color: #a7f3d0; font-weight: bold; text-align: center; }
-              .count { font-size: 95px; font-weight: bold; text-align: center; }
-              .target { font-size: 16px; color: #6ee7b7; text-align: center; }
-              .btn { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #10b981, #059669); border: 6px solid #a7f3d0; color: white; font-size: 26px; font-weight: bold; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-              .btn:active { transform: scale(0.93); }
-              .row { display: flex; gap: 15px; }
-              .sm { padding: 12px 20px; border-radius: 10px; border: none; font-weight: bold; color: white; font-size: 15px; }
-            </style>
-          </head>
-          <body>
-            <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
-              <select id="sel" onchange="chg()">
-                <option value="سُبْحَانَ اللّٰهِ|33">SubhanAllah (33)</option>
-                <option value="اَلْحَمْدُ لِلّٰهِ|33">Alhamdulillah (33)</option>
-                <option value="اَللّٰهُ اَكْبَرُ|34">Allahu Akbar (34)</option>
-                <option value="اَسْتَغْفِرُ اللّٰهَ|100">Astaghfirullah (100)</option>
-                <option value="لَا إِلٰهَ إِلَّا اللّٰهُ|100">La ilaha illallah (100)</option>
-                <option value="custom|0">Apna Zikr Likhein...</option>
-              </select>
-              <input id="inp" placeholder="Apna zikr likhein" style="display:none;" oninput="document.getElementById('zt').innerText=this.value||'ذِكْر'">
-            </div>
-            <div>
-              <div class="zikr" id="zt">سُبْحَانَ اللّٰهِ</div>
-              <div class="count" id="cnt">0</div>
-              <div class="target" id="tgt">Target: 33</div>
-            </div>
-            <button class="btn" onclick="inc()">TASBIH</button>
-            <div class="row">
-              <button class="sm" style="background:rgba(255,255,255,0.2)" id="vb" onclick="v=!v;this.innerText=v?'Vibe: ON':'Vibe: OFF'">Vibe: ON</button>
-              <button class="sm" style="background:#ef4444" onclick="if(confirm('Reset to 0?')){c=0;upd();}">Reset</button>
-            </div>
-            <script>
-              let c = parseInt(localStorage.getItem('tc')) || 0, v = true, t = 33;
-              const ce = document.getElementById('cnt'); ce.innerText = c;
-              function upd(){ ce.innerText = c; localStorage.setItem('tc', c); }
-              function inc(){ c++; upd(); if(v && navigator.vibrate) navigator.vibrate(t>0 && c===t ? [150,80,150] : 40); }
-              function chg(){
-                let a = document.getElementById('sel').value.split('|');
-                let inp = document.getElementById('inp');
-                if(a[0]==='custom'){ inp.style.display='block'; document.getElementById('zt').innerText=inp.value||'ذِكْر'; t=0; document.getElementById('tgt').innerText='Target: Open'; }
-                else { inp.style.display='none'; document.getElementById('zt').innerText=a[0]; t=parseInt(a[1]); document.getElementById('tgt').innerText='Target: '+t; }
-              }
-            </script>
-          </body>
-          </html>
-          EOF
-          cd TasbihApp
+          cordova create app com.tasbih.digital "Digital Tasbih"
+          cp -f index.html app/www/index.html
+          cd app
           cordova platform add android
           cordova build android
       - uses: actions/upload-artifact@v4
         with:
           name: Digital-Tasbih-APK
-          path: TasbihApp/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
