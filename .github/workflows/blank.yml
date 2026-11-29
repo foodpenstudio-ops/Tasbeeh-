@@ -18,13 +18,16 @@ jobs:
       - name: Build Android APK
         run: |
           npm install -g cordova
+          mkdir build_dir
+          cp index.html build_dir/
+          cd build_dir
           cordova create app com.tasbih.digital "Digital Tasbih"
           rm -rf app/www/*
-          cp "$GITHUB_WORKSPACE/index.html" app/www/
+          cp index.html app/www/
           cd app
           cordova platform add android
           cordova build android
       - uses: actions/upload-artifact@v4
         with:
           name: Digital-Tasbih-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          path: build_dir/app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
