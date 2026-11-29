@@ -20,7 +20,7 @@ jobs:
           npm install -g cordova
           cordova create app com.tasbih.digital "Digital Tasbih"
           rm -rf app/www/*
-          cp index.html app/www/
+          cp "$GITHUB_WORKSPACE/index.html" app/www/
           cd app
           cordova platform add android
           cordova build android
@@ -28,4 +28,3 @@ jobs:
         with:
           name: Digital-Tasbih-APK
           path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
-          
