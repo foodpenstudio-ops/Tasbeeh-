@@ -1,0 +1,22 @@
+name: APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: |
+          npm install -g cordova
+          cordova create app com.tasbih.digital "Tasbih"
+          printf '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>*{box-sizing:border-box;margin:0;padding:0;user-select:none}body{font-family:sans-serif;background:#022c22;color:#fff;height:100vh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:30px 20px}select,input{width:100%;max-width:340px;padding:12px;border-radius:12px;border:1px solid #10b981;background:#064e3b;color:#fff;font-size:16px;text-align:center}.zikr{font-size:32px;color:#a7f3d0;font-weight:bold;text-align:center}.cnt{font-size:90px;font-weight:bold;text-align:center}.tgt{font-size:16px;color:#6ee7b7;text-align:center}.btn{width:210px;height:210px;border-radius:50%;background:#10b981;border:6px solid #a7f3d0;color:#fff;font-size:26px;font-weight:bold}.row{display:flex;gap:15px}.sm{padding:12px 20px;border-radius:10px;border:none;font-weight:bold;color:#fff;font-size:15px}</style></head><body><div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"><select id="s" onchange="cg()"><option value="سُبْحَانَ اللّٰهِ|33">SubhanAllah (33)</option><option value="اَلْحَمْدُ لِلّٰهِ|33">Alhamdulillah (33)</option><option value="اَللّٰهُ اَكْبَرُ|34">Allahu Akbar (34)</option><option value="اَسْتَغْفِرُ اللّٰهَ|100">Astaghfirullah (100)</option><option value="c|0">Apna Zikr...</option></select><input id="i" placeholder="Zikr likhein" style="display:none" oninput="document.getElementById(\x27z\x27).innerText=this.value||\x27ذِكْر\x27"></div><div><div class="zikr" id="z">سُبْحَانَ اللّٰهِ</div><div class="cnt" id="c">0</div><div class="tgt" id="t">Target: 33</div></div><button class="btn" onclick="ic()">TASBIH</button><div class="row"><button class="sm" style="background:#065f46" id="vb" onclick="v=!v;this.innerText=v?\x27Vibe: ON\x27:\x27Vibe: OFF\x27">Vibe: ON</button><button class="sm" style="background:#ef4444" onclick="if(confirm(\x27Reset?\x27)){c=0;up()}">Reset</button></div><script>let c=parseInt(localStorage.getItem("tc"))||0,v=true,t=33;const ce=document.getElementById("c");ce.innerText=c;function up(){ce.innerText=c;localStorage.setItem("tc",c)}function ic(){c++;up();if(v&&navigator.vibrate)navigator.vibrate(t>0&&c===t?[150,80,150]:40)}function cg(){let a=document.getElementById("s").value.split("|"),ip=document.getElementById("i");if(a[0]==="c"){ip.style.display="block";document.getElementById("z").innerText=ip.value||"ذِكْر";t=0;document.getElementById("t").innerText="Target: Open"}else{ip.style.display="none";document.getElementById("z").innerText=a[0];t=parseInt(a[1]);document.getElementById("t").innerText="Target: "+t}}</script></body></html>' > app/www/index.html
+          cd app
+          cordova platform add android
+          cordova build android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Digital-Tasbih-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+        
